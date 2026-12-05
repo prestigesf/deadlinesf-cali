@@ -309,25 +309,67 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---- countdown ----
-  var target = new Date('2026-08-02T00:00:00-07:00').getTime();
-  function tick(){
-    var diff = target - Date.now();
-    if (diff < 0) {
-      diff = -diff;
-      document.getElementById('clock-label').textContent = 'SB 942 · CA AI Transparency Act · In effect';
-      document.getElementById('clock-target').textContent = 'TIME SINCE Aug 2, 2026 PT';
+  /* deadline-clock */
+  var deadlineClock = (function () {
+    function split(targetMs, nowMs) {
+      if (typeof targetMs !== 'number' || typeof nowMs !== 'number') return null;
+      if (!isFinite(targetMs) || !isFinite(nowMs)) return null;
+      var delta = targetMs - nowMs;
+      var elapsed = delta < 0;
+      var diff = elapsed ? -delta : delta;
+      var days = Math.floor(diff / 86400000);
+      diff -= days * 86400000;
+      var hours = Math.floor(diff / 3600000);
+      diff -= hours * 3600000;
+      var minutes = Math.floor(diff / 60000);
+      diff -= minutes * 60000;
+      var seconds = Math.floor(diff / 1000);
+      return { elapsed: elapsed, days: days, hours: hours, minutes: minutes, seconds: seconds };
     }
-    var d = Math.floor(diff/86400000); diff -= d*86400000;
-    var h = Math.floor(diff/3600000);  diff -= h*3600000;
-    var m = Math.floor(diff/60000);    diff -= m*60000;
-    var s = Math.floor(diff/1000);
-    var p = function(v){ return String(v).padStart(2,'0'); };
-    document.getElementById('d').textContent = p(d);
-    document.getElementById('h').textContent = p(h);
-    document.getElementById('m').textContent = p(m);
-    document.getElementById('s').textContent = p(s);
+    function pad2(value) {
+      var n = Number(value);
+      if (!isFinite(n) || n < 0) return '--';
+      return String(Math.floor(n)).padStart(2, '0');
+    }
+    return { split: split, pad2: pad2 };
+  })();
+  /* /deadline-clock */
+  var target = new Date('2026-08-02T00:00:00-07:00').getTime();
+  var showedElapsed = false;
+  var clockTimer = 0;
+  function setClockText(id, value) {
+    var el = document.getElementById(id);
+    if (!el || el.textContent === value) return;
+    el.textContent = value;
   }
-  tick(); setInterval(tick, 1000);
+  function tick() {
+    var parts = deadlineClock.split(target, Date.now());
+    if (!parts) return;
+    if (parts.elapsed && !showedElapsed) {
+      showedElapsed = true;
+      setClockText('clock-label', 'SB 942 · CA AI Transparency Act · In effect');
+      setClockText('clock-target', 'TIME SINCE Aug 2, 2026 PT');
+    }
+    setClockText('d', deadlineClock.pad2(parts.days));
+    setClockText('h', deadlineClock.pad2(parts.hours));
+    setClockText('m', deadlineClock.pad2(parts.minutes));
+    setClockText('s', deadlineClock.pad2(parts.seconds));
+  }
+  function armClock() {
+    if (clockTimer) return;
+    clockTimer = setInterval(tick, 1000);
+  }
+  function disarmClock() {
+    if (!clockTimer) return;
+    clearInterval(clockTimer);
+    clockTimer = 0;
+  }
+  tick();
+  if (!document.hidden) armClock();
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) disarmClock();
+    else { tick(); armClock(); }
+  });
 
   // ---- red hover: wrap words so cursor lights text crimson ----
   (function(){
