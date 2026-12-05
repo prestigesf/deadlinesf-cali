@@ -1,0 +1,87 @@
+{
+  "round1": {
+    "focus": "response headers and inquiry form",
+    "before": {
+      "tests": "no suite",
+      "lint": "no linter configured",
+      "typecheck": "no TypeScript project",
+      "build": "no build step",
+      "site_html_js_css_toml_bytes": 65540,
+      "repo_bytes": 69011,
+      "clock_1e6_ms": 25.032,
+      "caustic_200_frames_ms": 3.979,
+      "backing_store_pixels_1920x1080_dpr3": 18662400,
+      "gradients_per_frame": 55
+    },
+    "after": {
+      "tests": "7 passed, 0 failed",
+      "test_duration_ms": 55.1,
+      "lint": "banned-pattern scan passed",
+      "typecheck": "no TypeScript project",
+      "build": "no build step",
+      "site_html_js_css_toml_bytes": 67136,
+      "repo_bytes": 75875,
+      "clock_1e6_ms": 23.825,
+      "caustic_200_frames_ms": 3.931,
+      "homepage_pixels": "identical",
+      "console_errors": 0
+    },
+    "kept": true
+  },
+  "round2": {
+    "focus": "deadline clock",
+    "before": {
+      "tests": "7 passed, 0 failed",
+      "lint": "banned-pattern scan passed",
+      "typecheck": "no TypeScript project",
+      "build": "no build step",
+      "site_html_js_css_toml_bytes": 67136,
+      "clock_1e6_ms": 21.986,
+      "caustic_200_frames_ms": 3.931,
+      "hidden_tab_ticks": "interval keeps firing"
+    },
+    "after": {
+      "tests": "11 passed, 0 failed",
+      "lint": "banned-pattern scan passed",
+      "typecheck": "no TypeScript project",
+      "build": "no build step",
+      "site_html_js_css_toml_bytes": 68449,
+      "clock_1e6_ms": 32.315,
+      "clock_note": "10 nanoseconds more per tick; the clock runs once a second",
+      "caustic_200_frames_ms": 4.5,
+      "hidden_tab_ticks": "timer cleared",
+      "browser": "124:18:01 then seconds advanced, no console errors"
+    },
+    "kept": true
+  },
+  "round3": {
+    "focus": "canvas backing store and redraws",
+    "before": {
+      "tests": "11 passed, 0 failed",
+      "lint": "banned-pattern scan passed",
+      "typecheck": "no TypeScript project",
+      "build": "no build step",
+      "site_html_js_css_toml_bytes": 68449,
+      "backing_store_pixels_1920x1080_dpr3": 18662400,
+      "gradients_per_steady_frame": 55,
+      "resize": "rewrites the bitmap on every resize event",
+      "hidden_tab": "animation loop keeps scheduling"
+    },
+    "after": {
+      "tests": "13 passed, 0 failed",
+      "test_duration_ms": 61.5,
+      "lint": "banned-pattern scan passed",
+      "typecheck": "no TypeScript project",
+      "build": "no build step",
+      "site_html_js_css_toml_bytes": 72215,
+      "backing_store_pixels_1920x1080_dpr3": 8294400,
+      "pixel_ratio_vs_before": 0.444,
+      "browser_dpr3_water_bitmap": "2560x1800 on a 1280x900 CSS viewport (2x, not 3x)",
+      "gradients_per_steady_frame": 54,
+      "caustic_math": "same formula, warm median 1.073 ms for 200 frames",
+      "console_errors": 0,
+      "homepage_pixels": "unchanged this round"
+    },
+    "kept": true
+  }
+}
