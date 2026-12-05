@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
 <title>DeadlineSF — California AI Compliance for the Small Team</title>
 <meta name="description" content="California AI compliance built for teams under $1M. AB 2013 has no size threshold — the same laws written for billion-dollar labs apply to you. Start with a free 12-part Cal. Civ. Code § 3111 training-data disclosure builder. Built to protect and educate.">
 <meta name="robots" content="index,follow">
@@ -171,7 +173,7 @@
     <p class="lede"><b>AB 2013</b> is already in effect — and it has <b>no size threshold</b>. The same California AI laws written for billion-dollar labs apply to you, without the legal team they have.</p>
     <p class="sub">DeadlineSF is the compliance shield for small California AI teams. We find one live violation and hand you the fix — <b>free</b> — then close the rest at a price a small shop can actually pay. Big players have a compliance department. You have us.</p>
     <div class="ctarow">
-      <a class='btn' href='https://claimfreepatch.netlify.app/'>Get the free § 3111 disclosure</a>
+      <a class='btn' href='https://claimfreepatch.netlify.app/' rel="noopener">Get the free § 3111 disclosure</a>
       <a href="#ladder" class="btn ghost">See the Pricing</a>
       <a href="#mission" class="btn ghost">Why we exist</a>
     </div>
@@ -203,7 +205,7 @@
     <p class="mission-body">If you are building something that helps people and the deadline is breathing down your neck: this lane is for you. I am not a law firm. I am a founder who refuses to leave our people unarmed while the rules change under our feet.</p>
     <div class="mission-sign">— Nicholle Simon · Founder, DeadlineSF / PrestigeSF</div>
     <div class="ctarow" style="margin-top:22px">
-      <a class='btn' href='https://claimfreepatch.netlify.app/'>Take the free patch</a>
+      <a class='btn' href='https://claimfreepatch.netlify.app/' rel="noopener">Take the free patch</a>
       <a href="#ladder" class="btn ghost">Then see pricing</a>
     </div>
   </div>
@@ -245,7 +247,7 @@
         <div class="price">Free</div>
         <div class="note">A 12-part Cal. Civ. Code § 3111 disclosure, built in your browser. No card.</div>
         <ul><li>Twelve answers mapped to § 3111(a)(1)–(12)</li><li>Runs in your browser — nothing is uploaded</li><li>Yours to ship — no strings</li></ul>
-        <a class='go' href='https://claimfreepatch.netlify.app/'>Get the free patch</a>
+        <a class='go' href='https://claimfreepatch.netlify.app/' rel="noopener">Get the free patch</a>
       </div>
       <div class="step">
         <div class="sn">Step 02 · Scan</div>
@@ -281,13 +283,13 @@
     <div class="sec-eyebrow">Start · No pressure</div>
     <h2>Tell me about your AI, I'll tell you what's exposed.</h2>
     <p class="body">Real person (Nicholle), real answer. Start with the free patch, or just ask.</p>
-    <form class="start-in" name="lifeline-inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+    <form class="start-in" name="lifeline-inquiry" method="POST" action="" accept-charset="UTF-8" data-netlify="true" netlify-honeypot="bot-field">
       <input type="hidden" name="form-name" value="lifeline-inquiry">
-      <p style="display:none"><label>Don’t fill this out: <input name="bot-field"></label></p>
-      <input name="name" placeholder="Your name" required>
-      <input name="email" type="email" placeholder="Email" required>
-      <input name="company" placeholder="Company / product">
-      <textarea name="ai" rows="3" placeholder="What does your AI do? (one line is fine)"></textarea>
+      <p style="display:none" aria-hidden="true"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <input name="name" placeholder="Your name" required maxlength="200" autocomplete="name">
+      <input name="email" type="email" inputmode="email" placeholder="Email" required maxlength="254" autocomplete="email">
+      <input name="company" placeholder="Company / product" maxlength="200" autocomplete="organization">
+      <textarea name="ai" rows="3" maxlength="4000" placeholder="What does your AI do? (one line is fine)"></textarea>
       <button class="btn" type="submit">Send it</button>
     </form>
   </div>
@@ -296,7 +298,7 @@
 <footer>
   <div class="wrap">
     <div>//<span class="r">DEADLINE</span>SF · The lifeline · California only · A PrestigeSF property</div>
-    <div style="margin-top:8px;color:#6a6a74">Compliance-readiness service, not a law firm. Deliverables reviewed by a licensed California attorney. Not legal advice. Penalty figures illustrative. Looking for the full multi-state platform? <a href="https://deadlinesf.net/">That's premium →</a></div>
+    <div style="margin-top:8px;color:#6a6a74">Compliance-readiness service, not a law firm. Deliverables reviewed by a licensed California attorney. Not legal advice. Penalty figures illustrative. Looking for the full multi-state platform? <a href="https://deadlinesf.net/" rel="noopener">That's premium →</a></div>
     <div style="margin-top:8px">Nicholle Simon, Founder · <a href="mailto:info@deadlinesf.net">info@deadlinesf.net</a></div>
   </div>
 </footer>

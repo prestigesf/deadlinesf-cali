@@ -1,0 +1,31 @@
+{
+  "round1": {
+    "focus": "response headers and inquiry form",
+    "before": {
+      "tests": "no suite",
+      "lint": "no linter configured",
+      "typecheck": "no TypeScript project",
+      "build": "no build step",
+      "site_html_js_css_toml_bytes": 65540,
+      "repo_bytes": 69011,
+      "clock_1e6_ms": 25.032,
+      "caustic_200_frames_ms": 3.979,
+      "backing_store_pixels_1920x1080_dpr3": 18662400,
+      "gradients_per_frame": 55
+    },
+    "after": {
+      "tests": "7 passed, 0 failed",
+      "test_duration_ms": 55.1,
+      "lint": "banned-pattern scan passed",
+      "typecheck": "no TypeScript project",
+      "build": "no build step",
+      "site_html_js_css_toml_bytes": 67136,
+      "repo_bytes": 75875,
+      "clock_1e6_ms": 23.825,
+      "caustic_200_frames_ms": 3.931,
+      "homepage_pixels": "identical",
+      "console_errors": 0
+    },
+    "kept": true
+  }
+}
