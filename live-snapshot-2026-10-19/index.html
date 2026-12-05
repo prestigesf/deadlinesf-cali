@@ -400,18 +400,57 @@
     roots.forEach(function(r){ wrapText(r); });
   })();
 
+  /* canvas-budget */
+  var canvasBudget = (function () {
+    var CAP = 2;
+    function ratio(deviceRatio) {
+      var n = Number(deviceRatio);
+      if (!isFinite(n) || !(n > 0)) n = 1;
+      return n > CAP ? CAP : n;
+    }
+    function buffer(cssWidth, cssHeight, deviceRatio) {
+      var w = Number(cssWidth);
+      var h = Number(cssHeight);
+      var r = ratio(deviceRatio);
+      if (!(w > 0) || !(h > 0)) return { width: 0, height: 0, pixels: 0, ratio: r };
+      var width = Math.max(1, Math.round(w * r));
+      var height = Math.max(1, Math.round(h * r));
+      return { width: width, height: height, pixels: width * height, ratio: r };
+    }
+    return { ratio: ratio, buffer: buffer, cap: CAP };
+  })();
+  /* /canvas-budget */
+
   // ---- dark water field (full page black as water) ----
   (function(){
     var c = document.getElementById('water'); if(!c) return;
-    var ctx = c.getContext('2d'), W=0, H=0, dpr=window.devicePixelRatio||1, t=0;
+    var ctx = c.getContext('2d', { alpha: false });
+    if (!ctx) return;
+    var W=0, H=0, t=0, bufW=0, bufH=0, baseGrad=null, baseH=-1;
+    var running = false, resizeQueued = false, alive = true;
     var mx = 0.5, my = 0.4;
     function resize(){
-      W = window.innerWidth; H = window.innerHeight;
-      c.width = W*dpr; c.height = H*dpr;
-      ctx.setTransform(dpr,0,0,dpr,0,0);
+      if (!alive) return;
+      var nextW = window.innerWidth, nextH = window.innerHeight;
+      var buf = canvasBudget.buffer(nextW, nextH, window.devicePixelRatio);
+      if (!buf.width || (buf.width === bufW && buf.height === bufH)) return;
+      bufW = buf.width; bufH = buf.height;
+      W = nextW; H = nextH;
+      c.width = bufW; c.height = bufH;
+      ctx.setTransform(bufW / W, 0, 0, bufH / H, 0, 0);
+      baseGrad = null; baseH = -1;
+    }
+    function requestResize(){
+      if (resizeQueued) return;
+      resizeQueued = true;
+      requestAnimationFrame(function(){ resizeQueued = false; resize(); });
     }
     resize();
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', requestResize);
+    c.addEventListener('contextlost', function(e){ e.preventDefault(); alive = false; running = false; });
+    c.addEventListener('contextrestored', function(){
+      alive = true; bufW = 0; bufH = 0; baseGrad = null; resize(); schedule();
+    });
     window.addEventListener('pointermove', function(e){
       mx = e.clientX / Math.max(1,W);
       my = e.clientY / Math.max(1,H);
@@ -428,15 +467,21 @@
       });
     }
 
-    function frame(){
-      t += reduce ? 0 : 0.008;
-      // deep black water base
-      var g = ctx.createLinearGradient(0,0,0,H);
-      g.addColorStop(0, '#06060a');
-      g.addColorStop(0.45, '#08080e');
-      g.addColorStop(1, '#0a0608');
-      ctx.fillStyle = g;
+    function paintBase(){
+      if (!baseGrad || baseH !== H) {
+        baseH = H;
+        baseGrad = ctx.createLinearGradient(0,0,0,H);
+        baseGrad.addColorStop(0, '#06060a');
+        baseGrad.addColorStop(0.45, '#08080e');
+        baseGrad.addColorStop(1, '#0a0608');
+      }
+      ctx.fillStyle = baseGrad;
       ctx.fillRect(0,0,W,H);
+    }
+
+    function paint(){
+      t += reduce ? 0 : 0.008;
+      paintBase();
 
       // slow caustic bands
       for (var band=0; band<5; band++){
@@ -458,7 +503,8 @@
       }
 
       // soft red-black ripples following cursor
-      for (var d of drops){
+      for (var di=0; di<drops.length; di++){
+        var d = drops[di];
         var dx = (d.x + Math.sin(t*d.s + d.ph)*0.04);
         var dy = (d.y + Math.cos(t*d.s*0.7 + d.ph)*0.03);
         var cx = dx*W + (mx-0.5)*40;
@@ -487,18 +533,58 @@
         ctx.fillRect(Math.random()*W, Math.random()*H, 1.2, 1.2);
       }
       ctx.globalAlpha = 1;
-
-      if (!reduce) requestAnimationFrame(frame);
     }
-    frame();
+
+    function step(){
+      running = false;
+      if (!alive || document.hidden || W < 1 || H < 1) return;
+      paint();
+      if (!reduce) schedule();
+    }
+    function schedule(){
+      if (running || !alive || document.hidden || reduce) return;
+      running = true;
+      requestAnimationFrame(step);
+    }
+    if (!document.hidden && W >= 1 && H >= 1) {
+      paint();
+      schedule();
+    }
+    document.addEventListener('visibilitychange', function(){
+      if (document.hidden) return;
+      if (reduce) { if (W >= 1 && H >= 1) paint(); return; }
+      schedule();
+    });
   })();
 
   // ---- jellyfish (hero) ----
   (function(){
     var c = document.getElementById('jelly'); if(!c) return;
-    var ctx = c.getContext('2d'), W=0, H=0, dpr=window.devicePixelRatio||1;
-    function resize(){ var r=c.getBoundingClientRect(); W=r.width; H=r.height; c.width=W*dpr; c.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
-    resize(); window.addEventListener('resize', resize);
+    var ctx = c.getContext('2d', { alpha: true });
+    if (!ctx) return;
+    var W=0, H=0, bufW=0, bufH=0;
+    var running = false, resizeQueued = false, alive = true;
+    function resize(){
+      if (!alive) return;
+      var r = c.getBoundingClientRect();
+      var buf = canvasBudget.buffer(r.width, r.height, window.devicePixelRatio);
+      if (!buf.width || (buf.width === bufW && buf.height === bufH)) return;
+      bufW = buf.width; bufH = buf.height;
+      W = r.width; H = r.height;
+      c.width = bufW; c.height = bufH;
+      ctx.setTransform(bufW / W, 0, 0, bufH / H, 0, 0);
+    }
+    function requestResize(){
+      if (resizeQueued) return;
+      resizeQueued = true;
+      requestAnimationFrame(function(){ resizeQueued = false; resize(); });
+    }
+    resize();
+    window.addEventListener('resize', requestResize);
+    c.addEventListener('contextlost', function(e){ e.preventDefault(); alive = false; running = false; });
+    c.addEventListener('contextrestored', function(){
+      alive = true; bufW = 0; bufH = 0; resize(); schedule();
+    });
 
     var jellies = [
       {x:.72, y:.55, s:1.0,  hue:'#ff3b5c', spd:.10, sway:.06, ph:0.0, tent:9},
@@ -528,8 +614,9 @@
       ctx.fillStyle=bg; ctx.shadowBlur=size*0.9; ctx.shadowColor=j.hue; ctx.fill(); ctx.shadowBlur=0;
       ctx.globalAlpha=.5; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.ellipse(cx,cy-ry*.55,rx*.28,ry*.4,0,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
       ctx.strokeStyle=j.hue+'cc'; ctx.lineWidth=Math.max(1,size*0.03);
+      var tentSpan = j.tent > 1 ? (j.tent - 1) : 1;
       for(var k=0;k<j.tent;k++){
-        var ox = cx - rx*0.8 + (1.6*rx)*(k/(j.tent-1));
+        var ox = cx - rx*0.8 + (1.6*rx)*(k/tentSpan);
         var len = size*(2.6 + (k%2)*0.8);
         ctx.beginPath(); ctx.moveTo(ox, cy+ry*0.12);
         for(var yy=0; yy<=len; yy+=8){
@@ -540,12 +627,23 @@
       }
     }
 
-    function frame(){
+    function paint(){
+      if (W < 1 || H < 1) return;
       t += reduce?0:0.012;
       ctx.clearRect(0,0,W,H);
-      for(var p of dots){ if(!reduce){p.y-=p.v; if(p.y<0)p.y=1;} var tw=(Math.sin(t*2+p.tw)+1)/2; ctx.globalAlpha=p.a*(0.4+0.6*tw); ctx.fillStyle='#ff5a7a'; ctx.beginPath(); ctx.arc(p.x*W,p.y*H,p.r,0,Math.PI*2); ctx.fill(); }
+      for(var di=0; di<dots.length; di++){
+        var p = dots[di];
+        if(!reduce){p.y-=p.v; if(p.y<0)p.y=1;}
+        var tw=(Math.sin(t*2+p.tw)+1)/2;
+        ctx.globalAlpha=p.a*(0.4+0.6*tw);
+        ctx.fillStyle='#ff5a7a';
+        ctx.beginPath();
+        ctx.arc(p.x*W,p.y*H,p.r,0,Math.PI*2);
+        ctx.fill();
+      }
       ctx.globalAlpha=1;
-      for(var j of jellies){
+      for(var ji=0; ji<jellies.length; ji++){
+        var j = jellies[ji];
         var pulse=(Math.sin(t*1.4 + j.ph)+1)/2;
         var cx=(j.x + Math.sin(t*j.sway + j.ph)*0.02)*W;
         var driftY = ((j.y - (t*j.spd*0.02)%1)+1)%1;
@@ -553,9 +651,27 @@
         var size=j.s*Math.min(W,H)*0.11;
         bell(j, cx, cy, size, pulse);
       }
-      if(!reduce) requestAnimationFrame(frame);
     }
-    frame();
+    function step(){
+      running = false;
+      if (!alive || document.hidden) return;
+      paint();
+      if (!reduce) schedule();
+    }
+    function schedule(){
+      if (running || !alive || document.hidden || reduce) return;
+      running = true;
+      requestAnimationFrame(step);
+    }
+    if (!document.hidden) {
+      paint();
+      schedule();
+    }
+    document.addEventListener('visibilitychange', function(){
+      if (document.hidden) return;
+      if (reduce) { paint(); return; }
+      schedule();
+    });
   })();
 </script>
 </body>
